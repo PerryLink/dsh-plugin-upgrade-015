@@ -130,6 +130,7 @@
     "typescript": "^5.9.0"
   },
   "scripts": {
+    "coverage": "node --test --experimental-test-coverage \"test/*.test.mjs\"",
     "test": "node --test \"test/*.test.mjs\"",
     "check": "tsc -p tsconfig.check.json",
     "typecheck:ci": "tsc -p tsconfig.check.ci.json",
