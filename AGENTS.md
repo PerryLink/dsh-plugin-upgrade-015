@@ -1,12 +1,8 @@
 # AGENTS.md
 
-> 🪦 **RETIRED 2026-10-05 (maintainer ruling) — do not develop here.** This repository is frozen: no further releases, fixes, or security updates. **All plugin-upgrade work continues exclusively in `dsh-plugin-upgrade`**, which routes a repository by the version that repository pins for itself (`engines.dsh` / peer ranges / devDeps). Treat everything below as historical documentation of the `dsh-plugin-upgrade-015` corridor. The rules in this file are NOT in force for new work — follow `dsh-plugin-upgrade`'s `AGENTS.md`.
+> 🪦 **RETIRED 2026-10-05 (maintainer ruling)—do not develop here.** This repository is frozen: no further releases, fixes, or security updates; all plugin-upgrade work continues in `dsh-plugin-upgrade`. Everything below is historical documentation of this corridor.
 
-Standalone DeepSeek Harness plugin repository (`dsh-plugin-upgrade-015`). Development
-follows the dsh-plugin-guide skill and the official plugin contract; this file records
-repo-local decisions. Read `README.md` (external contract) and the packaged merged corridor
-card (`skills/plugin-upgrade-015/references/v0.1.3-alpha.1-to-v0.1.5-rc.1.md`) before changing
-behavior.
+Standalone DeepSeek Harness plugin repository (`dsh-plugin-upgrade-015`); read `README.md` and the packaged corridor card before changing behavior.
 
 ## A corridor never widens (and one package may carry several closed corridors)
 
@@ -17,24 +13,11 @@ behavior.
   npm package holding leg A (`0.1.3-alpha.1 → 0.1.5-alpha.1`) and leg B (`0.1.5-alpha.1 →
   0.1.5-rc.1`) as **two closed corridors of one span**, each keeping its own evidence, card
   section, fixtures and rollback path. Neither leg may absorb a third hop.
-- **This supersedes the family's earlier rule.** The retired `dsh-plugin-upgrade` and
-  `dsh-plugin-upgrade-rc1` each carried a "**The corridor is locked** … a new corridor is a
-  new package" section plus "**zero code dependency on the sibling corridor**: no `import`,
-  no vendoring, no shared `SEAMS`". The owner deliberately superseded the second half of that
-  pair: the merged package **does** share one `SEAMS` (one scanner, one catalog, one
-  id-parity gate) because the two legs are contiguous hops of one span. What survives
-  unchanged is the numbering discipline — a corridor is *closed*, not open-ended — and the
-  per-leg ownership below.
+- **Numbering discipline survives the merge.** Corridors are closed, never open-ended; the retired package names' earlier "a new corridor is a new package" wording is superseded by the one-index rule above.
 
 Consequences accepted by this repository:
 
-- The merged catalog (20 seams: `S3`, `S8`, `S9`, `M1`, `S4`, `S5`, `S6`, `S7`, `S2`, `S1`,
-  `S10`, `C1`, `C2`, `P1`, `C4`, `C5`, `H1`, `H2`, `H4`, `H3`) is evidence-bound to the two
-  tag ranges it was measured on — leg A `dsh-v0.1.5-alpha.1` (2026-09-09 wave over 40 plugin
-  repos) and leg B `dsh-v0.1.5-alpha.1..dsh-v0.1.5-rc.1` (2026-09-10). A hop after
-  `0.1.5-rc.1` (rc.2, the final release, anything later) is a **new package**, not a wider
-  card. The harness hop `0.1.5-rc.1 → 0.1.5-rc.2` added no plugin-facing seam, which is why
-  the span ends at rc.1 while the dev/test pin and the CI probe run on `0.1.5-rc.2`.
+- The merged catalog (20 seams: `S3`, `S8`, `S9`, `M1`, `S4`, `S5`, `S6`, `S7`, `S2`, `S1`, `S10`, `C1`, `C2`, `P1`, `C4`, `C5`, `H1`, `H2`, `H4`, `H3`) is evidence-bound to the two tag ranges it was measured on (leg A `dsh-v0.1.5-alpha.1`, leg B `dsh-v0.1.5-alpha.1..dsh-v0.1.5-rc.1`); the `0.1.5-rc.1 → rc.2` hop added no plugin-facing seam, which is why the span ends at rc.1. A hop after `0.1.5-rc.1` is a **new package**, not a wider card.
 - **Leg A owns the session-format seams** (`assistant/message.stream`, `S3`;
   `SessionHandleReadResult`, `S8`; `EpochHeader.system`, `S2`; `ctx.agent`, `S5`; `Inbox`,
   `S6`; `SystemPrompt.persona`, `S9`; the V3 log generation, `S1`) and **leg B does not
@@ -90,12 +73,8 @@ pnpm-workspace.yaml   nearest-workspace root (isolates this repo from a surround
 package.json          npm metadata; files whitelist = published content
 .github/workflows/    CI (3 OS × 2 Node), monthly compat probe, v* npm release + GitHub
                       Release, plugin-doctor static R/K gate, OpenSSF Scorecard
-README.md             English primary (GitHub default page; source of truth)
-README-{zh,es,pt,hi}.md  translations, top switcher, updated in the same commit
-CHANGELOG.md          Keep a Changelog, [Unreleased] at the top
-SECURITY.md           private vulnerability reporting + scope
-THIRD_PARTY_NOTICES.md  install-time dependencies (none bundled)
-LICENSE               Apache-2.0
+README.md / README-{zh,es,pt,hi}.md  English source + translations (updated together)
+CHANGELOG.md / SECURITY.md / THIRD_PARTY_NOTICES.md / LICENSE  history, security policy, notices, Apache-2.0
 ```
 
 ## Hard rules applied here
@@ -137,7 +116,11 @@ LICENSE               Apache-2.0
 - **License headers.** `// SPDX-License-Identifier: Apache-2.0` is the first line of every
   source file; `# SPDX-License-Identifier: Apache-2.0` heads `cordis.patch.yml`.
 
-## Checks
+## Commands
+
+Every command is declared in `package.json` and listed in Gate below; start with `npm install` (or `pnpm install`; `pnpm-lock.yaml` is committed). There is no build step — `index.mjs` + `lib/` are the shipped artifacts.
+
+## Gate
 
 ```sh
 npm install                        # or: pnpm install (pnpm-lock.yaml is committed)
@@ -148,57 +131,29 @@ npm run check:readmes              # five-language README consistency
 npm pack                           # the published tarball
 ```
 
-`pnpm-workspace.yaml` keeps `minimumReleaseAge: 0`: pnpm 11 enables a 1440-minute age gate by
-default and its frozen-install lockfile verification ignores `minimumReleaseAgeExclude`, so
-the freshly published `@deepseek-ai` pins would otherwise keep a fresh install red for 24h
-after every harness release.
+`pnpm-workspace.yaml` keeps `minimumReleaseAge: 0`: pnpm 11's 1440-minute age gate would otherwise keep a fresh install red for 24h after every harness release.
 
 ## Release
 
-Version is currently `0.1.0`. The npm name `dsh-plugin-upgrade-015` is brand new, so
-this package starts its own version line at `0.1.0`; the two retired packages' histories live
-in `CHANGELOG.md` under `[Unreleased]` and below. For a new version: bump
+The npm name `dsh-plugin-upgrade-015` starts its own version line at `0.1.0`; the two retired packages' histories live in `CHANGELOG.md`. For a new version: bump
 `package.json#version`, stamp the CHANGELOG `[Unreleased]` section into `## [<x.y.z>] - <UTC
 date>`, re-run the full gate, commit `chore(release): <x.y.z>`, and `git tag -a v<x.y.z>`.
 `git push origin main --follow-tags` triggers `.github/workflows/release.yml`, which re-runs
 the gate, publishes to npm with provenance (skipped without the `NPM_TOKEN` secret) and
 creates the GitHub Release from the stamped CHANGELOG section behind an idempotent
 `gh release view` guard. Never push a tag for a version already on the registry.
-**Publish incident (2026-09-10, the first tag of the retired `dsh-plugin-upgrade-rc1`).**
-`v0.1.0`'s first run failed in `Publish to npm` with `*** is not a legal HTTP header value`,
-after the provenance statement had already been signed and published to the transparency log.
-The step read the token through setup-node's `${NODE_AUTH_TOKEN}` expansion at the time; it
-now normalises line breaks and writes `//registry.npmjs.org/:_authToken=…` into
-`NPM_CONFIG_USERCONFIG` itself. The rewritten step reports whether the secret carried line
-breaks, and it reported **no** — so the trailing-newline hypothesis is disproven and the
-mechanism of the env-expanded failure is NOT established. What is established: that path
-failed, the directly written userconfig publishes. `v0.1.0` was re-tagged onto the fix
-(allowed: the version was not on the registry yet). The rewritten step is inherited by this
-package unchanged; do not reintroduce `${NODE_AUTH_TOKEN}` without re-testing it.
+**Publish incident (2026-09-10, first tag of the retired `dsh-plugin-upgrade-rc1`).** The publish step must write `//registry.npmjs.org/:_authToken=…` into `NPM_CONFIG_USERCONFIG` itself instead of relying on setup-node's `${NODE_AUTH_TOKEN}` expansion (that path failed with `*** is not a legal HTTP header value`); do not reintroduce the env-expanded form without re-testing it.
 
 The scanner catalog is evidence-bound: a version bump that changes a seam must update the
 card, `docs/EVIDENCE.md`, the fixtures **of the leg it belongs to** and `CHANGELOG.md` in the
 same commit.
 
-**Post-publish integration (not done in this repository's history yet).** The README badge
-row expects `PerryLink/dsh-plugin-doctor` to carry a
-`PerryLink__dsh-plugin-upgrade-015.svg` badge, and the family also enrols each package
-in the Gitee mirror, the `dsh-catalog` directory and the omdsh workshop list. Those are
-release-side steps performed from the family workspace after the first tag. The two retired
-package names stay on the registry (unpublished content is not removed by publishing a new
-name); their README/card wording is now historical.
+**Post-publish integration.** After the first tag, update the README badge row (`PerryLink/dsh-plugin-doctor`), the Gitee mirror, the `dsh-catalog` directory and the omdsh workshop list from the family workspace; the retired package names stay on the registry/history.
 
 ## Docs
 
-- Five-language READMEs (`README.md` is the source; `README-zh.md`, `README-es.md`,
-  `README-pt.md`, `README-hi.md` follow). Every behavior change updates all five in the same
-  commit; `check:readmes` enforces the shared section count and the install line in CI.
-- GitHub topics `dsh`, `dsh-plugin`, `deepseek-harness`, `deepseek`, `cordis`,
-  `plugin-upgrade`, `migration`, `skill`, `version-card`, `scanner`, `client-slots` (mirror
-  `package.json` keywords; the ecosystem's visibility channel is the `dsh-plugin` topic).
+- Five-language READMEs (`README.md` is the source). Every behavior change updates all five in the same commit; `check:readmes` enforces the shared section count and the install line in CI.
+- GitHub topics mirror `package.json` keywords; the `dsh-plugin` topic is the ecosystem's visibility channel.
 - License is Apache-2.0 (`LICENSE` + the package.json `license` field).
   `THIRD_PARTY_NOTICES.md` documents install-time dependencies; nothing is bundled.
-- Every factual claim in the card or the scanner traces to a command recorded in
-  `docs/EVIDENCE.md` — §A for leg A's provenance (via the retired `dsh-plugin-upgrade` card,
-  now merged in as Leg A) and §1–§10 for leg B's records. Where a claim could not be verified
-  it is marked **unverified** and kept out of the card.
+- Every factual claim in the card or the scanner traces to a command recorded in `docs/EVIDENCE.md` (§A, §1–§10); unverified claims are marked **unverified** and kept out of the card.
